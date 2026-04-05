@@ -7,7 +7,7 @@ const API_BASE = `${window.location.origin}/api/v1`;
 const HISTORY_KEY_PREFIX = 'fake-news-detector-history';
 const SCORE_CIRCUMFERENCE = 2 * Math.PI * 48;
 const SESSION_COOKIE = 'veritasguard_session';
-let GOOGLE_CLIENT_ID = null;
+const GOOGLE_CLIENT_ID = '936733932631-mu54n9tks88acokeo7fkpmrp7v59q5kt.apps.googleusercontent.com';
 
 const messageInput = document.getElementById('message-input');
 const analyzeBtn = document.getElementById('analyze-btn');
@@ -548,14 +548,8 @@ async function loadAuthConfig() {
     }
 
     try {
-        const response = await fetch(`${API_BASE}/auth/config`);
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        GOOGLE_CLIENT_ID = data.google_client_id;
-        authConfigLoaded = Boolean(data.google_enabled && GOOGLE_CLIENT_ID);
+        // We now use the hardcoded GOOGLE_CLIENT_ID directly
+        authConfigLoaded = Boolean(GOOGLE_CLIENT_ID);
 
         if (!authConfigLoaded) {
             googleSignin.innerHTML = '<span class="auth-note">Google sign-in is not configured.</span>';
