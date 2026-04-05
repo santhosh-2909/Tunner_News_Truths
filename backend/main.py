@@ -1,6 +1,6 @@
 """
 FastAPI Main Application Entry Point.
-Behavior-Aware Fake News Detection MVP
+VeritasGuard misinformation verification API.
 """
 
 import os
@@ -10,6 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
+from dotenv import load_dotenv
 
 from backend.api.models import ErrorResponse
 from backend.api.routes import router as api_router
@@ -17,12 +18,16 @@ from backend.services import database, ml_predictor, heuristic, pattern_matcher,
 from backend.utils.logger import setup_logging, get_logger
 
 # Configuration
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(PROJECT_ROOT / ".env")
+
 API_HOST = os.getenv('API_HOST', '0.0.0.0')
 API_PORT = int(os.getenv('API_PORT', os.getenv('PORT', '8000')))
 
 # Setup logging
 LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO')
-LOG_FILE = os.getenv('LOG_FILE', 'logs/app.log')
+default_log_file = None if os.getenv('VERCEL') else 'logs/app.log'
+LOG_FILE = os.getenv('LOG_FILE', default_log_file)
 
 setup_logging(log_level=LOG_LEVEL, log_file=LOG_FILE)
 logger = get_logger(__name__)
@@ -30,9 +35,12 @@ logger = get_logger(__name__)
 
 # FastAPI app
 app = FastAPI(
-    title="Behavior-Aware Fake News Detection",
-    description="API for detecting fake news and providing risk assessment at the moment of sharing.",
-    version="1.0.0-mvp"
+    title="VeritasGuard",
+    description=(
+        "RAG-inspired misinformation verification API for scoring risky claims, "
+        "surfacing likely verdicts, and explaining the reasoning in plain language."
+    ),
+    version="1.1.0"
 )
 
 # CORS middleware (allow all for MVP)
@@ -45,7 +53,7 @@ app.add_middleware(
 )
 
 # Mount static files for frontend
-frontend_path = Path(__file__).parent.parent / "frontend"
+frontend_path = PROJECT_ROOT / "frontend"
 if frontend_path.exists():
     app.mount("/app", StaticFiles(directory=str(frontend_path), html=True), name="frontend")
     logger.info(f"✅ Frontend mounted at /app (serving from {frontend_path})")
@@ -60,7 +68,7 @@ async def startup_event():
     Initialize services on application startup.
     """
     logger.info("=" * 60)
-    logger.info("🚀 Starting Behavior-Aware Fake News Detection API")
+    logger.info("🚀 Starting VeritasGuard API")
     logger.info("=" * 60)
 
     # Initialize database
@@ -146,9 +154,10 @@ async def root():
     Root endpoint - provides basic info and links.
     """
     return {
-        "service": "Behavior-Aware Fake News Detection MVP",
-        "version": "1.0.0",
+        "service": "VeritasGuard",
+        "version": "1.1.0",
         "status": "running",
+        "product_focus": "Claim verification and misinformation detection",
         "docs": "/docs",
         "api_endpoints": {
             "analyze": "/api/v1/analyze",

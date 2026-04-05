@@ -48,3 +48,4 @@ logs/
 # Uploads
 uploads/
 temp/
+.vercel

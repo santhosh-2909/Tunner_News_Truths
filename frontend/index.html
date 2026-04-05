@@ -6,22 +6,79 @@
     <title>Signal Lens | Fake News Risk Workspace</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link rel="stylesheet" href="/app/style.css">
 </head>
 <body>
     <div class="page-shell">
         <div class="ambient ambient-one"></div>
         <div class="ambient ambient-two"></div>
 
-        <header class="hero">
+        <nav class="topbar">
+            <div class="brand-lockup">
+                <span class="brand-mark" aria-hidden="true">
+                    <span class="brand-mark-core"></span>
+                    <span class="brand-mark-orbit orbit-one"></span>
+                    <span class="brand-mark-orbit orbit-two"></span>
+                    <span class="brand-mark-text">VG</span>
+                </span>
+                <div class="brand-copy">
+                    <strong>VeritasGuard</strong>
+                    <p>Behavior-Aware Verification Workspace</p>
+                </div>
+            </div>
+            <div class="topbar-links">
+                <span class="session-chip" id="session-chip">Session pending</span>
+                <div class="auth-shell">
+                    <div id="auth-user" class="auth-user hidden">
+                        <img id="auth-avatar" class="auth-avatar" alt="User avatar">
+                        <div>
+                            <strong id="auth-name">Signed in</strong>
+                            <p id="auth-email">user@example.com</p>
+                        </div>
+                    </div>
+                    <div id="google-signin" class="google-signin"></div>
+                    <button id="signout-btn" class="ghost-btn auth-signout hidden" type="button">Sign out</button>
+                </div>
+                <details class="menu-dropdown">
+                    <summary class="menu-trigger" aria-label="Open navigation menu">
+                        <span class="menu-icon" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </span>
+                    </summary>
+                    <div class="menu-panel">
+                        <a href="#workspace-home" class="menu-item"><span class="menu-item-icon">◧</span><span>Overview</span></a>
+                        <a href="#workspace-input" class="menu-item"><span class="menu-item-icon">✎</span><span>Input Studio</span></a>
+                        <a href="#workspace-guidance" class="menu-item"><span class="menu-item-icon">◎</span><span>Guidance</span></a>
+                        <a href="#analysis-output" class="menu-item"><span class="menu-item-icon">◔</span><span>Analysis Output</span></a>
+                        <a href="#reference-sites" class="menu-item"><span class="menu-item-icon">↗</span><span>Reference Sites</span></a>
+                        <a href="#about-veritasguard" class="menu-item"><span class="menu-item-icon">⌘</span><span>About</span></a>
+                        <a href="#faq" class="menu-item"><span class="menu-item-icon">?</span><span>FAQ</span></a>
+                        <a href="/docs" class="menu-item" target="_blank" rel="noreferrer"><span class="menu-item-icon">[]</span><span>API Docs</span></a>
+                        <a href="/health" class="menu-item" target="_blank" rel="noreferrer"><span class="menu-item-icon">●</span><span>Health Status</span></a>
+                    </div>
+                </details>
+                <a href="/app" class="topbar-link active">Workspace</a>
+                <a href="/docs" class="topbar-link" target="_blank" rel="noreferrer">API</a>
+                <a href="/health" class="topbar-link" target="_blank" rel="noreferrer">Status</a>
+            </div>
+        </nav>
+
+        <header class="hero" id="workspace-home">
             <div class="hero-copy">
-                <p class="eyebrow">Behavior-aware verification workspace</p>
+                <p class="eyebrow">BEHAVIOR-AWARE VERIFICATION WORKSPACE</p>
                 <h1>Pause the forward. Read the signal.</h1>
                 <p class="hero-text">
-                    Analyze suspicious messages with a wider, faster review surface before they spread.
-                    See model confidence, trigger patterns, and a quick verdict in one place.
+                    Analyze suspicious messages with a wider, faster review surface before they spread. See model confidence, trigger patterns, and a quick verdict in one place.
                 </p>
+                <div class="hero-ribbon">
+                    <span class="hero-ribbon-chip">Google-protected workspace</span>
+                    <span class="hero-ribbon-chip">Out-of-100 risk scoring</span>
+                    <span class="hero-ribbon-chip">Behavior-aware explanations</span>
+                </div>
                 <div class="hero-actions">
                     <a class="hero-link" href="/docs" target="_blank" rel="noreferrer">Open API Docs</a>
                     <a class="hero-link muted" href="/health" target="_blank" rel="noreferrer">Health Check</a>
@@ -31,19 +88,19 @@
             <div class="hero-panel">
                 <div class="status-row">
                     <span class="status-dot" id="api-status-dot"></span>
-                    <span id="api-status-text">Checking backend status</span>
+                    <span id="api-status-text">Backend online and ready</span>
                 </div>
                 <div class="hero-metrics">
                     <div class="metric-card">
-                        <span class="metric-label">Workspace mode</span>
+                        <span class="metric-label">WORKSPACE MODE</span>
                         <strong>Wide review</strong>
                     </div>
                     <div class="metric-card">
-                        <span class="metric-label">Shortcut</span>
+                        <span class="metric-label">SHORTCUT</span>
                         <strong>Ctrl/Cmd + Enter</strong>
                     </div>
                     <div class="metric-card">
-                        <span class="metric-label">Use case</span>
+                        <span class="metric-label">USE CASE</span>
                         <strong>Messages, rumors, viral claims</strong>
                     </div>
                 </div>
@@ -51,21 +108,27 @@
         </header>
 
         <main class="workspace">
-            <section class="composer-panel">
+            <section class="composer-panel" id="workspace-input">
                 <div class="panel-header">
                     <div>
-                        <p class="panel-kicker">Input</p>
+                        <p class="panel-kicker">INPUT</p>
                         <h2>Message Review Studio</h2>
                     </div>
                     <button id="clear-btn" class="ghost-btn" type="button">Clear</button>
                 </div>
 
                 <label class="input-label" for="message-input">Paste the message you want to review</label>
-                <textarea
-                    id="message-input"
-                    placeholder="Paste a forwarded WhatsApp message, social post, or chat claim here..."
-                    rows="10"
-                ></textarea>
+                <div class="editor-shell">
+                    <div class="editor-toolbar">
+                        <span class="editor-pill">Live verification</span>
+                        <span class="editor-pill muted">Paste plain text</span>
+                    </div>
+                    <textarea
+                        id="message-input"
+                        placeholder="Paste the text you want to verify..."
+                        rows="10"
+                    ></textarea>
+                </div>
 
                 <div class="composer-toolbar">
                     <div class="input-stats">
@@ -84,19 +147,6 @@
                     <button class="sample-chip" type="button" data-sample="BREAKING: Scientists discover lemon water cures cancer! Share now!">Fake health claim</button>
                     <button class="sample-chip" type="button" data-sample="The meeting has been moved to 3 PM tomorrow in conference room A.">Benign office note</button>
                 </div>
-
-                <div id="loading" class="loading-card hidden" aria-live="polite">
-                    <div class="pulse-ring"></div>
-                    <div>
-                        <p class="loading-title">Scanning language patterns</p>
-                        <p class="loading-copy">We’re combining ML confidence, heuristics, and known-message similarity.</p>
-                    </div>
-                </div>
-
-                <section id="error" class="error-card hidden" aria-live="polite">
-                    <p class="error-title">Analysis failed</p>
-                    <p id="error-message"></p>
-                </section>
 
                 <section class="social-proof">
                     <div class="section-heading compact-heading">
@@ -148,12 +198,26 @@
                         </div>
                     </div>
                 </section>
+
+                <div id="loading" class="loading-card hidden" aria-live="polite">
+                    <div class="pulse-ring"></div>
+                    <div>
+                        <p class="loading-title">Running verification</p>
+                        <p class="loading-copy">VeritasGuard is scoring the claim and preparing the result.</p>
+                    </div>
+                </div>
+
+                <section id="error" class="error-card hidden" aria-live="polite">
+                    <p class="error-title">Analysis failed</p>
+                    <p id="error-message"></p>
+                </section>
+
             </section>
 
-            <aside class="intel-panel">
+            <aside class="intel-panel" id="workspace-guidance">
                 <div class="panel-header compact">
                     <div>
-                        <p class="panel-kicker">Guidance</p>
+                        <p class="panel-kicker">GUIDANCE</p>
                         <h2>What to check</h2>
                     </div>
                 </div>
@@ -173,26 +237,37 @@
                         <p class="empty-history">No recent scans yet.</p>
                     </div>
                 </div>
+
+                <div class="intel-card" id="reference-sites">
+                    <p class="intel-title">Reference sites</p>
+                    <div class="reference-links">
+                        <a class="reference-link" href="https://azure.microsoft.com/en-us/products/phi-3" target="_blank" rel="noreferrer">Microsoft Phi SLM</a>
+                        <a class="reference-link" href="https://huggingface.co/BAAI/bge-m3-unsupervised" target="_blank" rel="noreferrer">BAAI BGE-M3</a>
+                        <a class="reference-link" href="https://www.altnews.in/" target="_blank" rel="noreferrer">Alt News</a>
+                        <a class="reference-link" href="https://www.boomlive.in/fact-check" target="_blank" rel="noreferrer">BOOM Fact Check</a>
+                        <a class="reference-link" href="https://factly.in/factchecking-methodology/" target="_blank" rel="noreferrer">Factly Methodology</a>
+                        <a class="reference-link" href="https://developers.google.com/identity/oauth2/web/guides/migration-to-gis" target="_blank" rel="noreferrer">Google Identity Services</a>
+                    </div>
+                </div>
             </aside>
         </main>
 
         <section id="results" class="results-shell hidden">
             <div class="results-topbar">
                 <div>
-                    <p class="panel-kicker">Analysis output</p>
-                    <h2>Decision Workspace</h2>
-                </div>
+                        <p class="panel-kicker" id="analysis-output">ANALYSIS OUTPUT</p>
+                        <h2>Decision Workspace</h2>
+                    </div>
                 <div class="result-actions">
                     <button id="copy-summary-btn" class="secondary-btn" type="button">Copy Summary</button>
                     <button id="reanalyze-btn" class="ghost-btn" type="button">Analyze Again</button>
                 </div>
             </div>
-
             <div class="results-grid">
                 <section class="verdict-card">
                     <div class="verdict-header">
                         <div>
-                            <p class="verdict-label">Current risk</p>
+                            <p class="verdict-label">CURRENT RISK</p>
                             <h3 id="risk-header" class="risk-header">Awaiting result</h3>
                         </div>
                         <span id="risk-pill" class="risk-pill">Pending</span>
@@ -204,8 +279,8 @@
                             <circle id="score-progress" class="score-progress" cx="60" cy="60" r="48"></circle>
                         </svg>
                         <div class="score-center">
-                            <span id="risk-score-value">0.000</span>
-                            <small>risk score</small>
+                            <span id="risk-score-value">0</span>
+                            <small>score / 100</small>
                         </div>
                     </div>
 
@@ -215,15 +290,15 @@
 
                     <div class="signal-grid">
                         <div class="signal-card">
-                            <span class="signal-label">ML Probability</span>
+                            <span class="signal-label">Model Confidence</span>
                             <strong id="ml-prob">-</strong>
                         </div>
                         <div class="signal-card">
-                            <span class="signal-label">Heuristic Signals</span>
+                            <span class="signal-label">Fast Filter Signals</span>
                             <strong id="heuristic-status">-</strong>
                         </div>
                         <div class="signal-card">
-                            <span class="signal-label">Pattern Match</span>
+                            <span class="signal-label">Fact-check Match</span>
                             <strong id="pattern-score">-</strong>
                         </div>
                     </div>
@@ -232,7 +307,7 @@
                 <section class="explanation-card">
                     <div class="section-heading">
                         <h3>Why this result appeared</h3>
-                        <p>Each line reflects a trigger surfaced by the model or rule engine.</p>
+                        <p>Each line reflects a contributing signal behind the result.</p>
                     </div>
                     <ul id="explanation-list" class="explanation-list"></ul>
                 </section>
@@ -240,7 +315,7 @@
                 <section class="insights-card">
                     <div class="section-heading">
                         <h3>Recommended next step</h3>
-                        <p id="next-step-copy">Run an analysis to get a recommendation.</p>
+                        <p id="next-step-copy">Run an analysis to generate the recommended response.</p>
                     </div>
 
                     <div class="badge-row" id="insight-badges">
@@ -248,8 +323,8 @@
                     </div>
 
                     <div class="feedback-card">
-                        <h4>Was this analysis useful?</h4>
-                        <p>Feedback helps improve the intervention experience over time.</p>
+                        <h4>Was this verification useful?</h4>
+                        <p>User feedback improves future scoring quality and review consistency.</p>
                         <div class="feedback-actions">
                             <button id="feedback-yes" class="success-btn" type="button">Yes, looks right</button>
                             <button id="feedback-no" class="danger-btn" type="button">No, looks wrong</button>
@@ -257,6 +332,83 @@
                         <p id="feedback-message" class="feedback-message hidden"></p>
                     </div>
                 </section>
+
+                <section class="methodology-card">
+                    <div class="section-heading">
+                        <h3>Verification notes</h3>
+                        <p id="approach-summary">Run an analysis to see a concise breakdown of how this result was produced.</p>
+                    </div>
+                    <div id="approach-pillars" class="approach-pillars">
+                        <article class="approach-pillar muted">
+                            <strong>Awaiting scan</strong>
+                            <p>The pipeline notes will appear here after analysis.</p>
+                        </article>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="about-shell" id="about-veritasguard">
+            <div class="about-card about-primary">
+                <p class="panel-kicker">ABOUT</p>
+                <h2>What this workspace is for</h2>
+                <p>
+                    VeritasGuard is designed as a behavior-aware verification surface for messages, rumor bursts,
+                    forwarded screenshots, and fast-moving viral claims. It gives people one place to pause,
+                    inspect the signal, and decide whether something should be verified before sharing.
+                </p>
+            </div>
+            <div class="about-card">
+                <h3>Included features</h3>
+                <ul class="about-list">
+                    <li>Google sign-in protected verification workspace</li>
+                    <li>Behavior-aware message analysis with out-of-100 scoring</li>
+                    <li>Explanation notes, risk rationale, and next-step guidance</li>
+                    <li>Reference links for SLM, embeddings, and fact-check sources</li>
+                    <li>Recent local analysis history for quick review</li>
+                </ul>
+            </div>
+            <div class="about-card">
+                <h3>How to use it</h3>
+                <p>
+                    Sign in, paste a suspicious message, run analysis, and review the result before forwarding.
+                    Use the menu at the top-right to jump between the input studio, guidance panel,
+                    output workspace, references, and this about section.
+                </p>
+            </div>
+        </section>
+
+        <section class="faq-shell" id="faq">
+            <div class="faq-header">
+                <p class="panel-kicker">FAQ</p>
+                <h2>Frequently asked questions</h2>
+                <p>Quick answers for using the verification workspace confidently.</p>
+            </div>
+            <div class="faq-grid">
+                <details class="faq-item" open>
+                    <summary>What does the score out of 100 mean?</summary>
+                    <p>The score reflects the current risk estimate for the submitted message. Higher scores indicate stronger misinformation signals and a greater need to verify before sharing.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Does a low score mean the message is definitely true?</summary>
+                    <p>No. A low score means fewer risky signals were detected, but source-checking still matters. Use the result as guidance, not as a final guarantee.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Why do I need to sign in with Google?</summary>
+                    <p>Google sign-in protects the workspace, keeps session activity scoped to a signed-in user, and supports user-based feedback and analysis history.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>What kind of messages work best here?</summary>
+                    <p>Forwarded chat messages, rumor screenshots, viral claims, sensational health posts, and copied alerts are the strongest fit for this review workspace.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>What should I do with a medium or high risk result?</summary>
+                    <p>Pause before forwarding, look for a trusted source, compare with fact-check references, and treat the message as unverified until stronger evidence is available.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Does the system replace human fact-checking?</summary>
+                    <p>No. The workspace helps with triage and explanation, but editorial judgment and trusted fact-check sources remain essential for final verification.</p>
+                </details>
             </div>
         </section>
 
@@ -270,6 +422,6 @@
         </footer>
     </div>
 
-    <script src="script.js"></script>
+    <script src="/app/script.js"></script>
 </body>
 </html>

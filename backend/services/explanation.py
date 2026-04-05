@@ -10,18 +10,18 @@ logger = get_logger(__name__)
 
 
 class ExplanationGenerator:
-    """Generate clear explanations for fake news detection results."""
+    """Generate clear explanations for misinformation verification results."""
 
     def __init__(self):
         """Initialize explanation templates."""
         self.templates = {
-            'ml_fake': "Machine learning model predicts this is likely fake (confidence: {confidence:.0%}).",
-            'ml_real': "Machine learning model predicts this is likely real (confidence: {confidence:.0%}).",
-            'heuristic': "Suspicious patterns detected: {reasons}.",
-            'no_source': "No verifiable source found (no URL or citation).",
-            'pattern_match': "This message matches known misinformation: '{match_text}...'",
-            'pattern_match_no_text': "This message is similar to known fake messages.",
-            'all_clear': "No strong indicators of fake news detected. However, always verify from trusted sources."
+            'ml_fake': "VeritasGuard flagged this claim as likely false (model confidence: {confidence:.0%}).",
+            'ml_real': "VeritasGuard found this claim more likely to be reliable (model confidence: {confidence:.0%}).",
+            'heuristic': "Fast screening found patterns often seen in misleading forwards: {reasons}.",
+            'no_source': "No trustworthy source, citation, or reporting trail was found in the message.",
+            'pattern_match': "Retrieved claim context suggests a close match to known misinformation: '{match_text}'.",
+            'pattern_match_no_text': "Retrieved claim context suggests this is similar to previously debunked misinformation.",
+            'all_clear': "No strong misinformation signals were detected, but it is still best to verify with trusted reporting."
         }
 
     def generate_explanation(
@@ -93,11 +93,11 @@ class ExplanationGenerator:
             Concise explanation string
         """
         if risk_level == 'HIGH':
-            prefix = "⚠️ High risk: This message shows strong signs of being fake."
+            prefix = "⚠️ High risk: This claim shows strong signs of misinformation."
         elif risk_level == 'MEDIUM':
-            prefix = "⚠️ Medium risk: Some suspicious patterns detected."
+            prefix = "⚠️ Medium risk: This claim needs additional verification."
         else:
-            prefix = "✅ Low risk: No major red flags, but stay vigilant."
+            prefix = "✅ Low risk: No major red flags detected, but continue to verify important claims."
 
         if reasons:
             reason_summary = '; '.join(reasons[:2])  # Top 2 reasons

@@ -1,12 +1,13 @@
 """
 MongoDB database operations.
-Handles storing and retrieving messages and feedback.
+Handles storing and retrieving messages, feedback, users, and auth sessions.
 """
 
 import os
 from datetime import datetime
 from typing import Optional, Dict, Any
 from pymongo import MongoClient
+from pymongo.collection import ReturnDocument
 from pymongo.errors import ConnectionFailure
 import logging
 
@@ -24,22 +25,32 @@ class Database:
             uri: MongoDB connection string (from env or default)
             db_name: Database name
         """
-        self.uri = uri or os.getenv('MONGODB_URI', 'mongodb://localhost:27017')
+        default_uri = None if os.getenv('VERCEL') else 'mongodb://localhost:27017'
+        self.uri = uri or os.getenv('MONGODB_URI', default_uri)
         self.db_name = db_name or os.getenv('MONGODB_DB', 'fake_news_detection')
         self.client: Optional[MongoClient] = None
         self.db = None
         self.messages_collection = None
         self.feedback_collection = None
+        self.users_collection = None
+        self.auth_sessions_collection = None
 
     def connect(self) -> bool:
         """Establish connection to MongoDB."""
+        if not self.uri:
+            logger.info("ℹ️ No MongoDB URI configured; skipping database connection")
+            return False
+
         try:
-            self.client = MongoClient(self.uri, serverSelectionTimeoutMS=5000)
+            timeout_ms = int(os.getenv('MONGODB_TIMEOUT_MS', '1000'))
+            self.client = MongoClient(self.uri, serverSelectionTimeoutMS=timeout_ms)
             # Test connection
             self.client.admin.command('ping')
             self.db = self.client[self.db_name]
             self.messages_collection = self.db['messages']
             self.feedback_collection = self.db['feedback']
+            self.users_collection = self.db['users']
+            self.auth_sessions_collection = self.db['auth_sessions']
             logger.info(f"✅ Connected to MongoDB: {self.uri}, database: {self.db_name}")
             return True
         except ConnectionFailure as e:
@@ -97,6 +108,136 @@ class Database:
         except Exception as e:
             logger.error(f"❌ Failed to save feedback: {e}")
             return None
+
+    def upsert_user_account(self, data: Dict[str, Any]) -> Optional[str]:
+        """
+        Create or update a user account using provider identity.
+
+        Args:
+            data: Dictionary containing provider, provider_user_id, email, name, picture
+
+        Returns:
+            User document ID as string, or None on failure
+        """
+        if self.users_collection is None:
+            logger.warning("⚠️ MongoDB users collection unavailable; skipping user persistence")
+            return None
+
+        try:
+            now = datetime.utcnow()
+            provider = data.get('provider', 'google')
+            provider_user_id = data.get('provider_user_id')
+            if not provider_user_id:
+                logger.warning("⚠️ Missing provider_user_id; cannot persist user account")
+                return None
+
+            update = {
+                "$set": {
+                    'email': data.get('email'),
+                    'name': data.get('name'),
+                    'picture': data.get('picture'),
+                    'verified_email': data.get('verified_email', False),
+                    'session_id': data.get('session_id'),
+                    'last_login_at': now,
+                    'updated_at': now
+                },
+                "$setOnInsert": {
+                    'provider': provider,
+                    'provider_user_id': provider_user_id,
+                    'created_at': now
+                }
+            }
+            result = self.users_collection.find_one_and_update(
+                {'provider': provider, 'provider_user_id': provider_user_id},
+                update,
+                upsert=True,
+                return_document=ReturnDocument.AFTER
+            )
+            if result:
+                return str(result.get('_id'))
+
+            inserted = self.users_collection.find_one({'provider': provider, 'provider_user_id': provider_user_id})
+            return str(inserted.get('_id')) if inserted else None
+        except Exception as e:
+            logger.error(f"❌ Failed to upsert user account: {e}")
+            return None
+
+    def save_auth_session(self, data: Dict[str, Any]) -> Optional[str]:
+        """Create or update an auth session record."""
+        if self.auth_sessions_collection is None:
+            logger.warning("⚠️ MongoDB auth sessions collection unavailable; skipping auth session persistence")
+            return None
+
+        try:
+            now = datetime.utcnow()
+            session_id = data.get('session_id')
+            if not session_id:
+                logger.warning("⚠️ Missing session_id; cannot persist auth session")
+                return None
+
+            self.auth_sessions_collection.update_one(
+                {'session_id': session_id},
+                {
+                    "$set": {
+                        'user_id': data.get('user_id'),
+                        'email': data.get('email'),
+                        'provider': data.get('provider', 'google'),
+                        'last_seen_at': now,
+                        'active': True
+                    },
+                    "$setOnInsert": {
+                        'created_at': now
+                    }
+                },
+                upsert=True
+            )
+            return session_id
+        except Exception as e:
+            logger.error(f"❌ Failed to save auth session: {e}")
+            return None
+
+    def get_user_by_session(self, session_id: str) -> Optional[Dict[str, Any]]:
+        """Look up a user from a stored auth session."""
+        if self.auth_sessions_collection is None or self.users_collection is None:
+            logger.warning("⚠️ MongoDB auth session lookup unavailable")
+            return None
+
+        try:
+            session = self.auth_sessions_collection.find_one({'session_id': session_id, 'active': True})
+            if not session:
+                return None
+
+            user_id = session.get('user_id')
+            email = session.get('email')
+            user = None
+
+            if user_id:
+                from bson import ObjectId
+                user = self.users_collection.find_one({"_id": ObjectId(user_id)})
+
+            if user is None and email:
+                user = self.users_collection.find_one({'email': email})
+
+            return user
+        except Exception as e:
+            logger.error(f"❌ Failed to get user by session {session_id}: {e}")
+            return None
+
+    def deactivate_auth_session(self, session_id: str) -> bool:
+        """Mark an auth session inactive."""
+        if self.auth_sessions_collection is None:
+            logger.warning("⚠️ MongoDB auth sessions collection unavailable; cannot deactivate session")
+            return False
+
+        try:
+            self.auth_sessions_collection.update_one(
+                {'session_id': session_id},
+                {"$set": {'active': False, 'last_seen_at': datetime.utcnow()}}
+            )
+            return True
+        except Exception as e:
+            logger.error(f"❌ Failed to deactivate auth session {session_id}: {e}")
+            return False
 
     def get_message_by_id(self, message_id: str) -> Optional[Dict]:
         """Retrieve a message by its ID."""
