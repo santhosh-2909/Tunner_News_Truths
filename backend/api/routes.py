@@ -127,20 +127,24 @@ def serialize_user(user: dict) -> UserProfile:
 
 
 def require_authenticated_user(request: Request) -> dict:
-    """Raise if the browser is not signed in with a valid auth session."""
+    """Mock authentication for development - returns a guest user."""
     auth_session_id = request.cookies.get(AUTH_COOKIE_NAME)
-    if not auth_session_id:
-        raise HTTPException(status_code=401, detail="Sign in with Google to continue")
+    if auth_session_id:
+        user = database.get_database().get_user_by_session(auth_session_id)
+        if user: return user
+        
+        auth_profile = decode_auth_profile(request.cookies.get(AUTH_PROFILE_COOKIE_NAME))
+        if auth_profile: return auth_profile
 
-    user = database.get_database().get_user_by_session(auth_session_id)
-    if user:
-        return user
-
-    auth_profile = decode_auth_profile(request.cookies.get(AUTH_PROFILE_COOKIE_NAME))
-    if auth_profile:
-        return auth_profile
-
-    raise HTTPException(status_code=401, detail="Session expired. Sign in again to continue")
+    # Default to a mock guest user if no session is present
+    return {
+        'provider': 'mock',
+        'provider_user_id': 'guest_123',
+        'email': 'guest@example.com',
+        'name': 'Guest User',
+        'picture': None,
+        'verified_email': True
+    }
 
 
 @router.get("/auth/config", response_model=AuthConfigResponse)
