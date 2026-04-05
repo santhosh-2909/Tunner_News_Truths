@@ -1,0 +1,21 @@
+text,label
+"Hey everyone! The meeting has been rescheduled to 3 PM tomorrow. See you there!",REAL
+"Remember to bring your laptops for tomorrow's workshop.",REAL
+"Happy birthday to John! Wishing you a wonderful year ahead!",REAL
+"Does anyone have the notes from last week's lecture? Would appreciate it!",REAL
+"Dinner at 7 PM this Saturday at the new Italian place. Let me know if you can make it!",REAL
+"Just finished reading that book you recommended. It was amazing! Thanks!",REAL
+"Can someone share the link to the Zoom meeting for today's class?",REAL
+"I'll be working from home tomorrow due to the weather.",REAL
+"Great news! The project got approved. Let's celebrate this weekend!",REAL
+"The train is delayed by 15 minutes. I'll be late to the office.",REAL
+"URGENT: Forward this message to all your contacts or your phone will be disabled!",FAKE
+"BREAKING: WhatsApp is now charging $1 per message! Share to avoid charges!",FAKE
+"Viral: This new trick can double your battery life instantly! Try it now!",FAKE
+"Secret code hidden in emoji reveals your personality! Share to find out!",FAKE
+"Time sensitive! Forward within 5 minutes for good luck all week!",FAKE
+"Emergency alert: Your location is being tracked! Share to stop it!",FAKE
+"Incredible! This WhatsApp feature was hidden from you! Unlock now!",FAKE
+"Breaking: WhatsApp will delete all inactive accounts tomorrow! Act now!",FAKE
+"Shocking video: What they don't want you to see! Share before deleted!",FAKE
+"Wow! This message contains a hidden gift! Forward to 10 friends to claim!",FAKE

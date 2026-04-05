@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signal Lens | Fake News Risk Workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <div class="ambient ambient-one"></div>
+        <div class="ambient ambient-two"></div>
+
+        <header class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Behavior-aware verification workspace</p>
+                <h1>Pause the forward. Read the signal.</h1>
+                <p class="hero-text">
+                    Analyze suspicious messages with a wider, faster review surface before they spread.
+                    See model confidence, trigger patterns, and a quick verdict in one place.
+                </p>
+                <div class="hero-actions">
+                    <a class="hero-link" href="/docs" target="_blank" rel="noreferrer">Open API Docs</a>
+                    <a class="hero-link muted" href="/health" target="_blank" rel="noreferrer">Health Check</a>
+                </div>
+            </div>
+
+            <div class="hero-panel">
+                <div class="status-row">
+                    <span class="status-dot" id="api-status-dot"></span>
+                    <span id="api-status-text">Checking backend status</span>
+                </div>
+                <div class="hero-metrics">
+                    <div class="metric-card">
+                        <span class="metric-label">Workspace mode</span>
+                        <strong>Wide review</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Shortcut</span>
+                        <strong>Ctrl/Cmd + Enter</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Use case</span>
+                        <strong>Messages, rumors, viral claims</strong>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="composer-panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="panel-kicker">Input</p>
+                        <h2>Message Review Studio</h2>
+                    </div>
+                    <button id="clear-btn" class="ghost-btn" type="button">Clear</button>
+                </div>
+
+                <label class="input-label" for="message-input">Paste the message you want to review</label>
+                <textarea
+                    id="message-input"
+                    placeholder="Paste a forwarded WhatsApp message, social post, or chat claim here..."
+                    rows="10"
+                ></textarea>
+
+                <div class="composer-toolbar">
+                    <div class="input-stats">
+                        <span id="char-count">0 characters</span>
+                        <span id="word-count">0 words</span>
+                        <span id="read-time">0 sec read</span>
+                    </div>
+                    <div class="composer-actions">
+                        <button id="paste-sample-btn" class="secondary-btn" type="button">Use Sample</button>
+                        <button id="analyze-btn" class="primary-btn" type="button">Analyze Message</button>
+                    </div>
+                </div>
+
+                <div class="sample-strip">
+                    <button class="sample-chip" type="button" data-sample="URGENT: Forward this to 10 people or you'll have bad luck!">Urgent forward chain</button>
+                    <button class="sample-chip" type="button" data-sample="BREAKING: Scientists discover lemon water cures cancer! Share now!">Fake health claim</button>
+                    <button class="sample-chip" type="button" data-sample="The meeting has been moved to 3 PM tomorrow in conference room A.">Benign office note</button>
+                </div>
+
+                <div id="loading" class="loading-card hidden" aria-live="polite">
+                    <div class="pulse-ring"></div>
+                    <div>
+                        <p class="loading-title">Scanning language patterns</p>
+                        <p class="loading-copy">We’re combining ML confidence, heuristics, and known-message similarity.</p>
+                    </div>
+                </div>
+
+                <section id="error" class="error-card hidden" aria-live="polite">
+                    <p class="error-title">Analysis failed</p>
+                    <p id="error-message"></p>
+                </section>
+
+                <section class="social-proof">
+                    <div class="section-heading compact-heading">
+                        <h3>Common referral channels</h3>
+                        <p>Built for the kinds of messages that usually arrive from social and chat platforms.</p>
+                    </div>
+                    <div class="social-grid">
+                        <div class="social-card whatsapp">
+                            <span class="social-logo">W</span>
+                            <div>
+                                <strong>WhatsApp</strong>
+                                <p>Forward chains, family-group rumors, copied alerts.</p>
+                            </div>
+                        </div>
+                        <div class="social-card instagram">
+                            <span class="social-logo">IG</span>
+                            <div>
+                                <strong>Instagram</strong>
+                                <p>Story screenshots, reels captions, viral engagement bait.</p>
+                            </div>
+                        </div>
+                        <div class="social-card facebook">
+                            <span class="social-logo">f</span>
+                            <div>
+                                <strong>Facebook</strong>
+                                <p>Long-form posts, shared claims, low-context screenshots.</p>
+                            </div>
+                        </div>
+                        <div class="social-card x">
+                            <span class="social-logo">X</span>
+                            <div>
+                                <strong>X / Twitter</strong>
+                                <p>Fast-moving claims, thread fragments, reposted breaking news.</p>
+                            </div>
+                        </div>
+                        <div class="social-card telegram">
+                            <span class="social-logo">T</span>
+                            <div>
+                                <strong>Telegram</strong>
+                                <p>Channel drops, copied bulletins, anonymous source claims.</p>
+                            </div>
+                        </div>
+                        <div class="social-card youtube">
+                            <span class="social-logo">YT</span>
+                            <div>
+                                <strong>YouTube</strong>
+                                <p>Thumbnail claims, clipped transcripts, sensational headlines.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <aside class="intel-panel">
+                <div class="panel-header compact">
+                    <div>
+                        <p class="panel-kicker">Guidance</p>
+                        <h2>What to check</h2>
+                    </div>
+                </div>
+
+                <div class="intel-card">
+                    <p class="intel-title">Fast trust checklist</p>
+                    <ul class="intel-list">
+                        <li>Watch for urgency, miracle claims, and “share now” pressure.</li>
+                        <li>Look for a real source, not just emotion or formatting tricks.</li>
+                        <li>Treat medium risk as “verify before sending,” not automatic truth.</li>
+                    </ul>
+                </div>
+
+                <div class="intel-card">
+                    <p class="intel-title">Recent local analyses</p>
+                    <div id="history-list" class="history-list">
+                        <p class="empty-history">No recent scans yet.</p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <section id="results" class="results-shell hidden">
+            <div class="results-topbar">
+                <div>
+                    <p class="panel-kicker">Analysis output</p>
+                    <h2>Decision Workspace</h2>
+                </div>
+                <div class="result-actions">
+                    <button id="copy-summary-btn" class="secondary-btn" type="button">Copy Summary</button>
+                    <button id="reanalyze-btn" class="ghost-btn" type="button">Analyze Again</button>
+                </div>
+            </div>
+
+            <div class="results-grid">
+                <section class="verdict-card">
+                    <div class="verdict-header">
+                        <div>
+                            <p class="verdict-label">Current risk</p>
+                            <h3 id="risk-header" class="risk-header">Awaiting result</h3>
+                        </div>
+                        <span id="risk-pill" class="risk-pill">Pending</span>
+                    </div>
+
+                    <div class="score-ring">
+                        <svg viewBox="0 0 120 120" class="score-chart" aria-hidden="true">
+                            <circle class="score-track" cx="60" cy="60" r="48"></circle>
+                            <circle id="score-progress" class="score-progress" cx="60" cy="60" r="48"></circle>
+                        </svg>
+                        <div class="score-center">
+                            <span id="risk-score-value">0.000</span>
+                            <small>risk score</small>
+                        </div>
+                    </div>
+
+                    <div class="risk-bar-container">
+                        <div id="risk-bar" class="risk-bar"></div>
+                    </div>
+
+                    <div class="signal-grid">
+                        <div class="signal-card">
+                            <span class="signal-label">ML Probability</span>
+                            <strong id="ml-prob">-</strong>
+                        </div>
+                        <div class="signal-card">
+                            <span class="signal-label">Heuristic Signals</span>
+                            <strong id="heuristic-status">-</strong>
+                        </div>
+                        <div class="signal-card">
+                            <span class="signal-label">Pattern Match</span>
+                            <strong id="pattern-score">-</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="explanation-card">
+                    <div class="section-heading">
+                        <h3>Why this result appeared</h3>
+                        <p>Each line reflects a trigger surfaced by the model or rule engine.</p>
+                    </div>
+                    <ul id="explanation-list" class="explanation-list"></ul>
+                </section>
+
+                <section class="insights-card">
+                    <div class="section-heading">
+                        <h3>Recommended next step</h3>
+                        <p id="next-step-copy">Run an analysis to get a recommendation.</p>
+                    </div>
+
+                    <div class="badge-row" id="insight-badges">
+                        <span class="insight-badge neutral">Waiting for scan</span>
+                    </div>
+
+                    <div class="feedback-card">
+                        <h4>Was this analysis useful?</h4>
+                        <p>Feedback helps improve the intervention experience over time.</p>
+                        <div class="feedback-actions">
+                            <button id="feedback-yes" class="success-btn" type="button">Yes, looks right</button>
+                            <button id="feedback-no" class="danger-btn" type="button">No, looks wrong</button>
+                        </div>
+                        <p id="feedback-message" class="feedback-message hidden"></p>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>Signal Lens for Behavior-Aware Fake News Detection</p>
+            <p class="footer-links">
+                <a href="/app">Workspace</a>
+                <a href="/docs" target="_blank" rel="noreferrer">API Docs</a>
+                <a href="/health" target="_blank" rel="noreferrer">Health</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

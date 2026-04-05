@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "text": "URGENT: Forward this message to 10 people or you will have bad luck for 7 years!",
+    "category": "chain-letter"
+  },
+  {
+    "id": 2,
+    "text": "BREAKING: Scientists discover that drinking lemon water cures cancer! Share before deleted!",
+    "category": "health-hoax"
+  },
+  {
+    "id": 3,
+    "text": "Viral: McDonald's is giving away free meals to everyone who shares this post!",
+    "category": "scam"
+  },
+  {
+    "id": 4,
+    "text": "SECRET: The government doesn't want you to know about this miracle cure!",
+    "category": "conspiracy"
+  },
+  {
+    "id": 5,
+    "text": "EMERGENCY: Your WhatsApp will be hacked if you don't forward this to all your contacts!",
+    "category": "scam"
+  },
+  {
+    "id": 6,
+    "text": "SHOCKING: This common household item is actually killing you slowly! Must read!",
+    "category": "clickbait"
+  },
+  {
+    "id": 7,
+    "text": "BREAKING: Bill Gates is microchipping people through vaccines! Share to warn others!",
+    "category": "conspiracy"
+  },
+  {
+    "id": 8,
+    "text": "HURRY! Forward this message within 5 minutes and receive good luck for a year!",
+    "category": "chain-letter"
+  },
+  {
+    "id": 9,
+    "text": "AMAZING DISCOVERY: NASA found aliens but the media is covering it up!",
+    "category": "conspiracy"
+  },
+  {
+    "id": 10,
+    "text": "INCREDIBLE: This simple trick can make you rich in 24 hours! Click now!",
+    "category": "scam"
+  },
+  {
+    "id": 11,
+    "text": "URGENT: Your account will be deleted tomorrow if you don't verify by forwarding this!",
+    "category": "phishing"
+  },
+  {
+    "id": 12,
+    "text": "You won't believe what this celebrity did! Share to see the shocking video!",
+    "category": "clickbait"
+  }
+]

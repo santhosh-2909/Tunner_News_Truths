@@ -1,0 +1,43 @@
+{
+  "keywords": [
+    "urgent",
+    "forward now",
+    "please share",
+    "viral",
+    "breaking",
+    "exclusive",
+    "emergency",
+    "important",
+    "must read",
+    "you won't believe",
+    "secret",
+    "hidden truth",
+    "mainstream media won't tell you",
+    "share before it's deleted",
+    "time sensitive",
+    "act now",
+    "limited time"
+  ],
+  "min_caps_length": 5,
+  "max_punctuation": 2,
+  "emotional_words": [
+    "shocking",
+    "incredible",
+    "amazing",
+    "unbelievable",
+    "devastating",
+    "horrifying",
+    "terrifying",
+    "alarming",
+    "miracle",
+    "blessing",
+    "disgrace",
+    "outrageous",
+    "scandal"
+  ],
+  "banned_domains": [
+    "fake-news-site.com",
+    "conspiracy-truth.net",
+    "viral-hoax.org"
+  ]
+}

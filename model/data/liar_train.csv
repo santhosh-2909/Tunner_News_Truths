@@ -1,0 +1,16 @@
+text,label,subject,speaker,speaker_job,state,party,history,context
+"The unemployment rate fell to its lowest level in 50 years last month.",REAL,economy,John Smith,economist,California,Independent,FALSE,Monthly jobs report
+"The senator voted against the bill that would have protected healthcare for millions.",REAL,healthcare,Senator Jane Doe,senator,New York,Democrat,TRUE,Congressional record
+"According to the data, inflation has decreased by 1.2% over the past quarter.",REAL,economy,Federal Reserve Chair,economist,National,None,FALSE,Monetary policy statement
+"The new policy will create 500,000 jobs according to independent analysis.",MIXED,economy,Governor Alex Brown,governor,Texas,Republican,PARTIALLY TRUE,Campaign speech
+"The investigation found no evidence of wrongdoing by the official.",REAL,law enforcement,Special Counsel,prosecutor,National,None,TRUE,Official report
+"Veterans' hospitals have increased capacity by 25% this year.",REAL,healthcare,VA Administrator,government official,National,None,FALSE,Press release
+"The bill that passed today includes funding for infrastructure projects in all 50 states.",REAL,infrastructure,House Speaker,politician,National,Democrat,TRUE,Legislation text
+"According to census data, the population grew by 0.5% last year.",REAL,demographics,Census Bureau,director,National,None,FALSE,Official statistics
+"The company's CEO testified that they complied with all regulations.",REAL,business,CEO,business leader,National,None,TRUE,Congressional testimony
+"Historical records show this is the longest economic expansion in history.",REAL,economy,Historian,professor,Massachusetts,Independent,FALSE,Academic publication
+"The vaccine has been proven safe by multiple independent studies.",REAL,health,CDC Director,doctor,National,None,FALSE,Scientific consensus
+"The new law takes effect starting next month as scheduled.",REAL,law,Governor Smith,governor,Florida,Republican,FALSE,Executive order
+"According to the audit, the program came in under budget by 10%.",REAL,budget,Treasury Secretary,government official,National,None,FALSE,Financial report
+"The research indicates a correlation between the treatment and improved outcomes.",REAL,health,Lead Researcher,scientist,National,None,PARTIALLY TRUE,Medical journal
+"The treaty was ratified by all participating nations last week.",REAL,foreign policy,Secretary of State,diplomat,National,None,FALSE,International agreement
