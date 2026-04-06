@@ -3,11 +3,12 @@
  * Keeps compatibility with the existing FastAPI backend.
  */
 
+const CANONICAL_VERCEL_HOST = 'tunner-news-truths.vercel.app';
 const API_BASE = `${window.location.origin}/api/v1`;
 const HISTORY_KEY_PREFIX = 'fake-news-detector-history';
 const SCORE_CIRCUMFERENCE = 2 * Math.PI * 48;
 const SESSION_COOKIE = 'veritasguard_session';
-const GOOGLE_CLIENT_ID = '936733932631-mu54n9tks88acokeo7fkpmrp7v59q5kt.apps.googleusercontent.com';
+let GOOGLE_CLIENT_ID = null;
 
 const SAMPLES = [
     "URGENT: Forward this to 10 people or you'll have bad luck!",
@@ -563,8 +564,14 @@ async function loadAuthConfig() {
     }
 
     try {
-        // We now use the hardcoded GOOGLE_CLIENT_ID directly
-        authConfigLoaded = Boolean(GOOGLE_CLIENT_ID);
+        const response = await fetch(`${API_BASE}/auth/config`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        GOOGLE_CLIENT_ID = data.google_client_id;
+        authConfigLoaded = Boolean(data.google_enabled && GOOGLE_CLIENT_ID);
 
         if (!authConfigLoaded) {
             googleSignin.innerHTML = '<span class="auth-note">Google sign-in is not configured.</span>';
@@ -645,15 +652,27 @@ async function loadCurrentUser() {
 }
 
 async function ensureAuthenticatedUser() {
-    // Development bypass - always return true
-    if (!currentUser) {
-        setCurrentUser({
-            name: 'Guest User',
-            email: 'guest@example.com',
-            picture: null
-        });
+    if (currentUser) {
+        return true;
     }
-    return true;
+
+    try {
+        const response = await fetch(`${API_BASE}/auth/me`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (data.authenticated && data.user) {
+            setCurrentUser(data.user);
+            return true;
+        }
+    } catch (error) {
+        console.warn('Could not refresh auth state before action:', error);
+    }
+
+    setCurrentUser(null);
+    return false;
 }
 
 async function logout() {
@@ -695,6 +714,15 @@ async function checkHealth() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    if (
+        window.location.hostname.endsWith('.vercel.app') &&
+        window.location.hostname !== CANONICAL_VERCEL_HOST
+    ) {
+        const redirectUrl = `${window.location.protocol}//${CANONICAL_VERCEL_HOST}${window.location.pathname}${window.location.search}${window.location.hash}`;
+        window.location.replace(redirectUrl);
+        return;
+    }
+
     currentSessionId = getCookie(SESSION_COOKIE) || currentSessionId;
     updateSessionChip();
     loadCurrentUser();
