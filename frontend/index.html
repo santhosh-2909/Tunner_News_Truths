@@ -7,7 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link rel="stylesheet" href="/app/style.css">
 </head>
 <body>
@@ -29,18 +28,7 @@
                 </div>
             </div>
             <div class="topbar-links">
-                <span class="session-chip" id="session-chip">Session pending</span>
-                <div class="auth-shell">
-                    <div id="auth-user" class="auth-user hidden">
-                        <img id="auth-avatar" class="auth-avatar" alt="User avatar">
-                        <div>
-                            <strong id="auth-name">Signed in</strong>
-                            <p id="auth-email">user@example.com</p>
-                        </div>
-                    </div>
-                    <div id="google-signin" class="google-signin"></div>
-                    <button id="signout-btn" class="ghost-btn auth-signout hidden" type="button">Sign out</button>
-                </div>
+                <span class="session-chip" id="session-chip">Open workspace</span>
                 <details class="menu-dropdown">
                     <summary class="menu-trigger" aria-label="Open navigation menu">
                         <span class="menu-icon" aria-hidden="true">
@@ -75,7 +63,7 @@
                     Analyze suspicious messages with a wider, faster review surface before they spread. See model confidence, trigger patterns, and a quick verdict in one place.
                 </p>
                 <div class="hero-ribbon">
-                    <span class="hero-ribbon-chip">Google-protected workspace</span>
+                    <span class="hero-ribbon-chip">Open access workspace</span>
                     <span class="hero-ribbon-chip">Out-of-100 risk scoring</span>
                     <span class="hero-ribbon-chip">Behavior-aware explanations</span>
                 </div>
@@ -246,7 +234,6 @@
                         <a class="reference-link" href="https://www.altnews.in/" target="_blank" rel="noreferrer">Alt News</a>
                         <a class="reference-link" href="https://www.boomlive.in/fact-check" target="_blank" rel="noreferrer">BOOM Fact Check</a>
                         <a class="reference-link" href="https://factly.in/factchecking-methodology/" target="_blank" rel="noreferrer">Factly Methodology</a>
-                        <a class="reference-link" href="https://developers.google.com/identity/oauth2/web/guides/migration-to-gis" target="_blank" rel="noreferrer">Google Identity Services</a>
                     </div>
                 </div>
             </aside>
@@ -361,7 +348,7 @@
             <div class="about-card">
                 <h3>Included features</h3>
                 <ul class="about-list">
-                    <li>Google sign-in protected verification workspace</li>
+                    <li>Open verification workspace with no sign-in requirement</li>
                     <li>Behavior-aware message analysis with out-of-100 scoring</li>
                     <li>Explanation notes, risk rationale, and next-step guidance</li>
                     <li>Reference links for SLM, embeddings, and fact-check sources</li>
@@ -371,7 +358,7 @@
             <div class="about-card">
                 <h3>How to use it</h3>
                 <p>
-                    Sign in, paste a suspicious message, run analysis, and review the result before forwarding.
+                    Paste a suspicious message, run analysis, and review the result before forwarding.
                     Use the menu at the top-right to jump between the input studio, guidance panel,
                     output workspace, references, and this about section.
                 </p>
@@ -394,8 +381,8 @@
                     <p>No. A low score means fewer risky signals were detected, but source-checking still matters. Use the result as guidance, not as a final guarantee.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>Why do I need to sign in with Google?</summary>
-                    <p>Google sign-in protects the workspace, keeps session activity scoped to a signed-in user, and supports user-based feedback and analysis history.</p>
+                    <summary>Can I analyze messages right away?</summary>
+                    <p>Yes. The workspace is open-access, so you can paste a message and run analysis immediately.</p>
                 </details>
                 <details class="faq-item">
                     <summary>What kind of messages work best here?</summary>

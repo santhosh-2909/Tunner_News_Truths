@@ -8,7 +8,6 @@ const API_BASE = `${window.location.origin}/api/v1`;
 const HISTORY_KEY_PREFIX = 'fake-news-detector-history';
 const SCORE_CIRCUMFERENCE = 2 * Math.PI * 48;
 const SESSION_COOKIE = 'veritasguard_session';
-let GOOGLE_CLIENT_ID = null;
 
 const SAMPLES = [
     "URGENT: Forward this to 10 people or you'll have bad luck!",
@@ -39,12 +38,6 @@ const errorMessage = document.getElementById('error-message');
 const apiStatusDot = document.getElementById('api-status-dot');
 const apiStatusText = document.getElementById('api-status-text');
 const sessionChip = document.getElementById('session-chip');
-const googleSignin = document.getElementById('google-signin');
-const signoutBtn = document.getElementById('signout-btn');
-const authUser = document.getElementById('auth-user');
-const authAvatar = document.getElementById('auth-avatar');
-const authName = document.getElementById('auth-name');
-const authEmail = document.getElementById('auth-email');
 
 const charCount = document.getElementById('char-count');
 const wordCount = document.getElementById('word-count');
@@ -74,8 +67,6 @@ let currentMessageId = null;
 let currentPrediction = null;
 let latestResult = null;
 let currentSessionId = getCookie(SESSION_COOKIE) || null;
-let currentUser = null;
-let authConfigLoaded = false;
 
 scoreProgress.style.strokeDasharray = `${SCORE_CIRCUMFERENCE}`;
 scoreProgress.style.strokeDashoffset = `${SCORE_CIRCUMFERENCE}`;
@@ -96,9 +87,6 @@ reanalyzeBtn.addEventListener('click', () => {
 copySummaryBtn.addEventListener('click', copySummary);
 feedbackYesBtn.addEventListener('click', () => submitFeedback(true));
 feedbackNoBtn.addEventListener('click', () => submitFeedback(false));
-if (signoutBtn) {
-    signoutBtn.addEventListener('click', logout);
-}
 
 sampleChips.forEach((chip) => {
     chip.addEventListener('click', () => applySample(chip.dataset.sample || ''));
@@ -130,36 +118,8 @@ function getHistoryKey() {
 }
 
 function updateSessionChip() {
-    const userState = currentUser ? 'Signed in' : 'Sign in required';
-    const label = currentSessionId ? `${userState} • ${currentSessionId.slice(-6)}` : userState;
+    const label = currentSessionId ? `Open workspace • ${currentSessionId.slice(-6)}` : 'Open workspace';
     sessionChip.textContent = label;
-}
-
-function setCurrentUser(user) {
-    currentUser = user || null;
-    updateSessionChip();
-
-    if (!authUser || !signoutBtn || !googleSignin) {
-        return;
-    }
-
-    if (currentUser) {
-        authUser.classList.remove('hidden');
-        signoutBtn.classList.remove('hidden');
-        googleSignin.classList.add('hidden');
-        authName.textContent = currentUser.name || 'Google user';
-        authEmail.textContent = currentUser.email || '';
-        if (currentUser.picture) {
-            authAvatar.src = currentUser.picture;
-        }
-    } else {
-        authUser.classList.add('hidden');
-        signoutBtn.classList.add('hidden');
-        googleSignin.classList.remove('hidden');
-        authAvatar.removeAttribute('src');
-        authName.textContent = 'Signed out';
-        authEmail.textContent = '';
-    }
 }
 
 function updateInputStats() {
@@ -175,12 +135,6 @@ function updateInputStats() {
 
 async function analyzeMessage() {
     const text = messageInput.value.trim();
-
-    const authenticated = await ensureAuthenticatedUser();
-    if (!authenticated) {
-        showError('Sign in with Google before analyzing messages.');
-        return;
-    }
 
     if (!text) {
         showError('Paste a claim first to run verification.');
@@ -204,10 +158,6 @@ async function analyzeMessage() {
 
         if (!response.ok) {
             const err = await response.json().catch(() => ({ detail: 'Unknown server error' }));
-            if (response.status === 401) {
-                setCurrentUser(null);
-                throw new Error('Session expired. Sign in with Google again to continue.');
-            }
             throw new Error(err.detail || `HTTP ${response.status}`);
         }
 
@@ -303,12 +253,6 @@ function renderInsightBadges(level, sourceText, data) {
 }
 
 async function submitFeedback(isPositive) {
-    const authenticated = await ensureAuthenticatedUser();
-    if (!authenticated) {
-        showFeedbackMessage('Sign in with Google before sending feedback.', 'error');
-        return;
-    }
-
     if (!currentPrediction) {
         showFeedbackMessage('Run a verification first before sending feedback.', 'error');
         return;
@@ -328,10 +272,6 @@ async function submitFeedback(isPositive) {
         });
 
         if (!response.ok) {
-            if (response.status === 401) {
-                setCurrentUser(null);
-                throw new Error('Session expired. Sign in again.');
-            }
             throw new Error(`HTTP ${response.status}`);
         }
 
@@ -558,145 +498,6 @@ function truncate(text, maxLength) {
     return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
 }
 
-async function loadAuthConfig() {
-    if (!googleSignin) {
-        return;
-    }
-
-    try {
-        const response = await fetch(`${API_BASE}/auth/config`);
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        GOOGLE_CLIENT_ID = data.google_client_id;
-        authConfigLoaded = Boolean(data.google_enabled && GOOGLE_CLIENT_ID);
-
-        if (!authConfigLoaded) {
-            googleSignin.innerHTML = '<span class="auth-note">Google sign-in is not configured.</span>';
-            return;
-        }
-
-        googleSignin.innerHTML = '<span class="auth-note">Loading Google sign-in…</span>';
-        renderGoogleSigninButton();
-    } catch (error) {
-        console.error('Failed to load auth config:', error);
-        googleSignin.innerHTML = '<span class="auth-note">Sign-in configuration unavailable.</span>';
-    }
-}
-
-function renderGoogleSigninButton(retryCount = 0) {
-    if (!googleSignin || !authConfigLoaded) {
-        return;
-    }
-
-    if (!window.google?.accounts?.id) {
-        if (retryCount < 20) {
-            window.setTimeout(() => renderGoogleSigninButton(retryCount + 1), 250);
-        } else {
-            googleSignin.innerHTML = '<span class="auth-note">Google sign-in library did not load. Refresh the page.</span>';
-        }
-        return;
-    }
-
-    window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleCredential
-    });
-    googleSignin.innerHTML = '';
-    window.google.accounts.id.renderButton(googleSignin, {
-        theme: 'outline',
-        size: 'large',
-        shape: 'pill',
-        text: 'signin_with',
-        width: 220
-    });
-}
-
-async function handleGoogleCredential(response) {
-    try {
-        const loginResponse = await fetch(`${API_BASE}/auth/google/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id_token: response.credential })
-        });
-
-        if (!loginResponse.ok) {
-            const err = await loginResponse.json().catch(() => ({ detail: 'Google sign-in failed' }));
-            throw new Error(err.detail || `HTTP ${loginResponse.status}`);
-        }
-
-        const data = await loginResponse.json();
-        setCurrentUser(data.user);
-        showFeedbackMessage('Signed in successfully. You can now analyze messages.', 'success');
-    } catch (error) {
-        console.error('Google sign-in failed:', error);
-        showError(`Google sign-in failed: ${error.message}`);
-    }
-}
-
-async function loadCurrentUser() {
-    try {
-        const response = await fetch(`${API_BASE}/auth/me`);
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        setCurrentUser(data.authenticated ? data.user : null);
-    } catch (error) {
-        console.error('Failed to load current user:', error);
-        setCurrentUser(null);
-    }
-}
-
-async function ensureAuthenticatedUser() {
-    if (currentUser) {
-        return true;
-    }
-
-    try {
-        const response = await fetch(`${API_BASE}/auth/me`);
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        if (data.authenticated && data.user) {
-            setCurrentUser(data.user);
-            return true;
-        }
-    } catch (error) {
-        console.warn('Could not refresh auth state before action:', error);
-    }
-
-    setCurrentUser(null);
-    return false;
-}
-
-async function logout() {
-    try {
-        const response = await fetch(`${API_BASE}/auth/logout`, {
-            method: 'POST'
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        setCurrentUser(null);
-        currentPrediction = null;
-        currentMessageId = null;
-        showFeedbackMessage('Signed out successfully.', 'success');
-    } catch (error) {
-        console.error('Logout failed:', error);
-        showFeedbackMessage('Could not sign out right now.', 'error');
-    }
-}
-
-window.handleGoogleCredential = handleGoogleCredential;
-
 async function checkHealth() {
     try {
         const response = await fetch(`${API_BASE}/health`);
@@ -725,8 +526,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     currentSessionId = getCookie(SESSION_COOKIE) || currentSessionId;
     updateSessionChip();
-    loadCurrentUser();
-    loadAuthConfig();
     updateInputStats();
     renderHistory();
     checkHealth();

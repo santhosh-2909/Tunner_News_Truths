@@ -300,7 +300,6 @@ async def analyze_message(request: AnalyzeRequest, response: Response, http_requ
     start_time = time.time()
     text = request.text.strip()
     session_id = ensure_session(response, http_request)
-    current_user = require_authenticated_user(http_request)
 
     if not text:
         raise HTTPException(status_code=400, detail="Text cannot be empty")
@@ -361,7 +360,6 @@ async def analyze_message(request: AnalyzeRequest, response: Response, http_requ
         # 6. Save to Database
         message_data = {
             'text': text,
-            'user_email': current_user.get('email'),
             'session_id': session_id,
             'timestamp': datetime.utcnow(),
             'prediction': {
@@ -421,7 +419,6 @@ async def submit_feedback(request: FeedbackRequest, response: Response, http_req
     """
     try:
         session_id = ensure_session(response, http_request)
-        current_user = require_authenticated_user(http_request)
         text = request.text.strip()
         predicted = request.predicted.strip().upper()
         correct = request.correct.strip().upper()
@@ -434,7 +431,6 @@ async def submit_feedback(request: FeedbackRequest, response: Response, http_req
 
         feedback_data = {
             'message_text': text,
-            'user_email': current_user.get('email'),
             'session_id': session_id,
             'predicted_label': predicted,
             'user_label': correct,
